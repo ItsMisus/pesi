@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diario pesi</title>
+<meta name="description" content="Diario di allenamento: pesi, presenze e timer di recupero. Funziona offline.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pesi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="loading">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-gym" viewBox="0 0 24 24"><path d="M7 12h10M7 6v12M17 6v12M3 9v6M21 9v6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-l" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-r" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l5 5 9-10"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><path d="M12 21a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15zM12 10v4M10 3h4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<main id="main">
+<header><p id="status" role="status" data-s="work">Carico i tuoi dati</p></header>
+
+<section id="home">
+  <div class="hero">
+    <p class="sub" id="today"></p>
+    <h1 id="hello">Bentornato</h1>
+    <svg class="bar" id="bar" viewBox="0 0 400 190" role="img" aria-label="Allenamenti della settimana"></svg>
+    <div class="row">
+      <p class="big sk" id="wcount">0 di 3 questa settimana</p>
+      <div class="pair"><button class="btn soft" id="quick">Segna fatto</button><button class="btn" data-go="gym">Inizia</button></div>
+    </div>
+  </div>
+  <div class="days7" id="days7"></div>
+  <div class="stats">
+    <div><p class="big"><span class="sk" id="sOk">0</span></p><p class="sub">fatti nel mese</p></div>
+    <div><p class="big"><span class="sk" id="sNo">0</span></p><p class="sub">saltati</p></div>
+    <div><p class="big"><span class="sk" id="sRow">0</span></p><p class="sub">di fila</p></div>
+  </div>
+  <div class="doors">
+    <button class="door" data-go="gym"><span class="ic"><svg class="i"><use href="#i-gym"/></svg></span><span><h2>Palestra</h2><span class="sub" id="dGym"></span><span class="track"><i id="dBar"></i></span></span><svg class="i"><use href="#i-r"/></svg></button>
+    <button class="door" data-go="cal"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span><span><h2>Calendario</h2><span class="sub" id="dCal"></span></span><svg class="i"><use href="#i-r"/></svg></button>
+  </div>
+  <div class="card" id="backup">
+    <h2>Backup</h2><p class="sub" id="bstate" role="status"></p>
+    <div class="choice"><button class="btn soft" id="bout">Esporta</button><button class="btn soft" id="bin">Importa</button></div>
+    <input type="file" id="bfile" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<section id="gym" hidden>
+  <div class="head"><h1 id="wk">Settimana 1</h1><div class="pair">
+    <button class="round" id="prev" aria-label="Settimana precedente"><svg class="i"><use href="#i-l"/></svg></button>
+    <button class="round" id="next" aria-label="Settimana successiva"><svg class="i"><use href="#i-r"/></svg></button></div></div>
+  <div class="seg" id="seg"><i class="thumb"></i><button data-d="0">Upper</button><button data-d="1">Lower</button><button data-d="2">Full body</button></div>
+  <div class="prog"><div class="track"><i id="pbar"></i></div><span id="ptext"></span></div>
+  <div id="list"></div>
+  <div class="weight"><label for="peso">Peso corporeo</label><input id="peso" autocomplete="off"></div>
+  <p class="sub">1-2 ripetizioni di riserva. Scarico ogni 6-8 settimane.</p>
+</section>
+
+<section id="cal" hidden>
+  <div class="head"><h1 id="month"></h1><div class="pair">
+    <button class="round" id="mprev" aria-label="Mese precedente"><svg class="i"><use href="#i-l"/></svg></button>
+    <button class="round" id="mnext" aria-label="Mese successivo"><svg class="i"><use href="#i-r"/></svg></button></div></div>
+  <div class="gridbox" id="gridbox"><div class="grid" id="grid"></div><i id="cursor"></i></div>
+  <div class="key"><span><i class="plan"></i>In programma</span><span><i class="ok"></i>Fatto</span><span><i class="no"></i>Saltato</span></div>
+  <div class="card" id="detail" aria-labelledby="dname">
+    <h2 id="dname"></h2><p class="sub" id="dstate" aria-live="polite"></p>
+    <div class="choice" id="choice"><button class="btn soft" id="yes">Sono andato</button><button class="btn soft" id="nope">Non sono andato</button></div>
+    <div id="whybox"><label for="why">Perché?</label><div class="chips" id="chips"></div>
+      <textarea id="why" placeholder="Scrivi il motivo"></textarea><p class="sub" id="hint"></p></div>
+    <div id="workbox">
+      <div class="seg" id="kind" role="group" aria-label="Allenamento fatto"><i class="thumb"></i><button data-k="0">Upper</button><button data-k="1">Lower</button><button data-k="2">Full body</button></div>
+      <div class="wrow" id="wrow"><span>Pesi della settimana <b id="wnum"></b></span><div class="pair"><button class="round" id="wless" aria-label="Settimana di pesi precedente"><svg class="i"><use href="#i-l"/></svg></button><button class="round" id="wmore" aria-label="Settimana di pesi successiva"><svg class="i"><use href="#i-r"/></svg></button></div></div>
+      <ul id="work"></ul></div>
+  </div>
+  <div class="card" id="recap">
+    <h2 id="rname"></h2>
+    <div class="nums"><p><span class="big" id="rOk">0</span> fatti</p><p><span class="big" id="rNo">0</span> saltati</p><p><span class="big" id="rTo">0</span> da fare</p></div>
+    <div class="split" id="split" aria-hidden="true"><i class="ok"></i><i class="no"></i><i class="plan"></i></div>
+    <div id="misses"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+<div id="timer" hidden><button id="tplus" aria-label="Aggiungi 15 secondi">+15 s</button><div><b class="big" id="ttime" role="timer"></b><span id="tname"></span></div><button id="tstop" aria-label="Ferma il recupero"><svg class="i"><use href="#i-x"/></svg></button><i id="tbar"></i></div>
+<p class="vh" id="tsay" role="status"></p>
+<nav aria-label="Sezioni"><i class="thumb"></i>
+  <button data-go="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
+  <button data-go="gym"><svg class="i"><use href="#i-gym"/></svg>Palestra</button>
+  <button data-go="cal"><svg class="i"><use href="#i-cal"/></svg>Calendario</button>
+</nav>
+</footer>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="backup.js"></script>
+</body>
+</html>
